@@ -1,0 +1,541 @@
+<title>Pedido Mayoreo · Autopartes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#eef0f3; --surface:#ffffff; --surface-2:#f7f8fa; --line:#dbdfe6;
+    --ink:#171b22; --ink-2:#565f6c; --ink-3:#8b94a3;
+    --accent:#e0590b; --accent-ink:#ffffff; --accent-soft:#fdeadd;
+    --steel:#1c2230; --steel-ink:#e9ecf2;
+    --good:#1f8f4e; --good-soft:#e3f4e9; --warn:#c9820a; --warn-soft:#fbf0da;
+    --shadow:0 1px 2px rgba(20,25,35,.06),0 8px 24px rgba(20,25,35,.06);
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0e1117; --surface:#171b23; --surface-2:#1e232d; --line:#2a313d;
+      --ink:#e9ecf2; --ink-2:#a6afbe; --ink-3:#6c7686;
+      --accent:#ff7a33; --accent-ink:#1a0e05; --accent-soft:#3a2413;
+      --steel:#0a0d13; --steel-ink:#e9ecf2;
+      --good:#3fbd6e; --good-soft:#12301f; --warn:#e0a63a; --warn-soft:#322512;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#eef0f3; --surface:#ffffff; --surface-2:#f7f8fa; --line:#dbdfe6;
+    --ink:#171b22; --ink-2:#565f6c; --ink-3:#8b94a3;
+    --accent:#e0590b; --accent-ink:#ffffff; --accent-soft:#fdeadd;
+    --steel:#1c2230; --steel-ink:#e9ecf2;
+    --good:#1f8f4e; --good-soft:#e3f4e9; --warn:#c9820a; --warn-soft:#fbf0da;
+    --shadow:0 1px 2px rgba(20,25,35,.06),0 8px 24px rgba(20,25,35,.06);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0e1117; --surface:#171b23; --surface-2:#1e232d; --line:#2a313d;
+    --ink:#e9ecf2; --ink-2:#a6afbe; --ink-3:#6c7686;
+    --accent:#ff7a33; --accent-ink:#1a0e05; --accent-soft:#3a2413;
+    --steel:#0a0d13; --steel-ink:#e9ecf2;
+    --good:#3fbd6e; --good-soft:#12301f; --warn:#e0a63a; --warn-soft:#322512;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;line-height:1.4}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 16px 120px}
+
+  /* Toolbar */
+  header.bar{position:sticky;top:0;z-index:30;background:var(--steel);color:var(--steel-ink);
+    box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .bar-inner{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;
+    align-items:center;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .mark{width:34px;height:34px;flex:none;border-radius:7px;background:var(--accent);
+    display:grid;place-items:center;color:var(--accent-ink);font-weight:800}
+  .mark svg{width:20px;height:20px}
+  .brand h1{margin:0;font-size:15px;font-weight:750;letter-spacing:.02em;line-height:1.05}
+  .brand span{display:block;font-size:11px;font-weight:500;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-3)}
+  .stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);
+    border-radius:9px;padding:6px 12px;min-width:78px}
+  .stat .k{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .stat .v{font-family:var(--mono);font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;
+    margin-top:1px}
+  .stat.tot .v{color:var(--accent)}
+  @media (prefers-color-scheme:dark){.stat.tot .v{color:#ffb27a}}
+  :root[data-theme="dark"] .stat.tot .v{color:#ffb27a}
+
+  .btn{font-family:var(--sans);font-size:13px;font-weight:650;border-radius:9px;
+    padding:9px 15px;border:1px solid transparent;cursor:pointer;display:inline-flex;
+    align-items:center;gap:7px;white-space:nowrap;transition:filter .12s,background .12s}
+  .btn svg{width:15px;height:15px}
+  .btn-accent{background:var(--accent);color:var(--accent-ink)}
+  .btn-accent:hover{filter:brightness(1.07)}
+  .btn-accent:disabled{opacity:.42;cursor:not-allowed;filter:none}
+  .btn-ghost{background:transparent;color:var(--steel-ink);border-color:rgba(255,255,255,.18)}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+
+  /* Controls */
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px}
+  .search{position:relative;flex:1 1 260px;min-width:0}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:16px;height:16px;color:var(--ink-3)}
+  .search input{width:100%;padding:10px 12px 10px 36px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-size:14px;font-family:var(--sans)}
+  select{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink);font-size:14px;font-family:var(--sans);cursor:pointer;max-width:52vw}
+  input:focus-visible,select:focus-visible,.btn:focus-visible,.qbtn:focus-visible,.qty input:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px}
+  .chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);
+    cursor:pointer;user-select:none;padding:8px 4px}
+  .chk input{width:16px;height:16px;accent-color:var(--accent)}
+  .count{margin-left:auto;font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .count b{color:var(--ink);font-family:var(--mono)}
+  .link{background:none;border:none;color:var(--accent);font:inherit;font-size:12.5px;
+    cursor:pointer;padding:8px 4px}
+  .link:hover{text-decoration:underline}
+
+  /* Table */
+  .tablecard{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden}
+  .scroll{overflow-x:auto}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-size:13.5px}
+  thead th{position:sticky;top:59px;z-index:10;background:var(--surface-2);color:var(--ink-2);
+    text-align:left;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:650;
+    padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr.has-qty{background:var(--accent-soft)}
+  .code{font-family:var(--mono);font-weight:600;font-size:12.5px;white-space:nowrap}
+  .brandtag{display:inline-block;font-size:10.5px;font-weight:650;letter-spacing:.03em;
+    text-transform:uppercase;color:var(--ink-2)}
+  .desc{color:var(--ink);max-width:340px}
+  .desc .mm{font-weight:650}
+  .yrs{font-family:var(--mono);font-size:12px;color:var(--ink-3);white-space:nowrap}
+  .price{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .exist{font-family:var(--mono);text-align:center;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  th.num,td.num{text-align:right}
+  th.ctr,td.ctr{text-align:center}
+  .import{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;
+    font-weight:650;white-space:nowrap;color:var(--ink-3)}
+  tr.has-qty .import{color:var(--ink)}
+
+  /* sticky edge columns */
+  .col-code{position:sticky;left:0;z-index:5;background:var(--surface)}
+  tbody tr.has-qty .col-code{background:var(--accent-soft)}
+  thead .col-code{z-index:12;background:var(--surface-2)}
+  .col-qty{position:sticky;right:0;z-index:5;background:var(--surface);
+    box-shadow:-8px 0 12px -10px rgba(0,0,0,.25)}
+  tbody tr.has-qty .col-qty{background:var(--accent-soft)}
+  thead .col-qty{z-index:12;background:var(--surface-2);box-shadow:-8px 0 12px -10px rgba(0,0,0,.25)}
+
+  /* qty stepper */
+  .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;
+    overflow:hidden;background:var(--surface)}
+  .qty.on{border-color:var(--accent)}
+  .qty.over{border-color:var(--warn)}
+  .qbtn{width:30px;height:32px;border:none;background:var(--surface-2);color:var(--ink);
+    font-size:17px;line-height:1;cursor:pointer;display:grid;place-items:center;font-family:var(--sans)}
+  .qbtn:hover{background:var(--accent);color:var(--accent-ink)}
+  .qty input{width:42px;height:32px;border:none;text-align:center;font-family:var(--mono);
+    font-size:14px;font-weight:650;background:transparent;color:var(--ink);
+    font-variant-numeric:tabular-nums;-moz-appearance:textfield;padding:0}
+  .qty input::-webkit-outer-spin-button,.qty input::-webkit-inner-spin-button{
+    -webkit-appearance:none;margin:0}
+  .overtag{display:block;font-size:9.5px;color:var(--warn);margin-top:3px;text-align:center;
+    letter-spacing:.03em}
+
+  .empty{padding:56px 20px;text-align:center;color:var(--ink-2)}
+  .empty svg{width:34px;height:34px;color:var(--ink-3);margin-bottom:8px}
+
+  /* mobile card fallback handled via horizontal scroll; footer note */
+  footer{margin-top:22px;font-size:12px;color:var(--ink-3);text-align:center}
+  footer code{font-family:var(--mono)}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+    background:var(--steel);color:var(--steel-ink);padding:11px 18px;border-radius:11px;
+    font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s;z-index:60;display:flex;gap:9px;align-items:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast svg{width:17px;height:17px;color:var(--good)}
+  @media (max-width:640px){
+    .brand span{display:none}
+    thead th{top:0}
+    .stat{min-width:0;padding:5px 9px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="bar">
+  <div class="bar-inner">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2-5a2 2 0 0 1 1.9-1.3h6.2a2 2 0 0 1 1.7 1l2.2 3.3 2.5.8a2 2 0 0 1 1.4 1.9V17a1 1 0 0 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M9 18h6M3 13h3"/></svg>
+      </div>
+      <div>
+        <h1>Pedido de Mayoreo</h1>
+        <span>Surtido &middot; Puertas y hojalatería</span>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Líneas</div><div class="v" id="s-lines">0</div></div>
+      <div class="stat"><div class="k">Piezas</div><div class="v" id="s-pieces">0</div></div>
+      <div class="stat tot"><div class="k">Total</div><div class="v" id="s-total">$0</div></div>
+    </div>
+    <button class="btn btn-accent" id="export" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      Exportar Excel
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="q" type="search" placeholder="Buscar código, modelo o descripción…" autocomplete="off">
+    </label>
+    <select id="marca"><option value="">Todas las marcas</option></select>
+    <label class="chk"><input type="checkbox" id="only"> Solo con cantidad</label>
+    <button class="link" id="clear">Limpiar pedido</button>
+    <span class="count"><b id="c-shown">0</b> de <b id="c-total">0</b></span>
+  </div>
+
+  <div class="tablecard">
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-code">Código</th>
+            <th>Marca</th>
+            <th>Modelo</th>
+            <th>Descripción</th>
+            <th>Años</th>
+            <th class="num">Precio</th>
+            <th class="ctr">Exist.</th>
+            <th class="num">Importe</th>
+            <th class="col-qty ctr">Cantidad</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+        stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <div>Sin resultados para tu búsqueda.</div>
+    </div>
+  </div>
+
+  <footer>
+    Captura la cantidad requerida de cada refacción y presiona <b>Exportar Excel</b> para
+    descargar tu pedido en <code>.xlsx</code>. Tu captura se guarda en este dispositivo.
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+const DATA = [{"c": "CZJK1111", "b": "CHRYSLER / DODGE", "m": "ATTITUDE", "d": "PUERTA DEL DER (COLOR/GRIS)", "y1": 2012, "y2": 2014, "p": 980, "e": 4}, {"c": "CZJK1112", "b": "CHRYSLER / DODGE", "m": "ATTITUDE", "d": "PUERTA DEL IZQ (COLOR/GRIS)", "y1": 2012, "y2": 2014, "p": 980, "e": 2}, {"c": "CZJK1113", "b": "CHRYSLER / DODGE", "m": "ATTITUDE", "d": "PUERTA TRASERA DER (COLOR/GRIS)", "y1": 2012, "y2": 2014, "p": 980, "e": 2}, {"c": "CZJK1114", "b": "CHRYSLER / DODGE", "m": "ATTITUDE", "d": "PUERTA TRASERA IZQ (COLOR/GRIS)", "y1": 2012, "y2": 2014, "p": 980, "e": 1}, {"c": "CZJN1101", "b": "NISSAN", "m": "TIIDA", "d": "PUERTA DEL DER (SEDAN/H-BACK) (COLOR/GRIS)", "y1": 2006, "y2": 2017, "p": 2280, "e": 8}, {"c": "CZJN1102", "b": "NISSAN", "m": "TIIDA", "d": "PUERTA DEL IZQ (SEDAN/H-BACK) (COLOR/GRIS)", "y1": 2006, "y2": 2017, "p": 2280, "e": 10}, {"c": "CZJN1103", "b": "NISSAN", "m": "TIIDA SEDAN", "d": "PUERTA TRASERA DER 4PTAS (COLOR/GRIS)", "y1": 2006, "y2": 2017, "p": 2280, "e": 2}, {"c": "CZJN1104", "b": "NISSAN", "m": "TIIDA SEDAN", "d": "PUERTA TRASERA IZQ 4PTAS (COLOR/GRIS)", "y1": 2006, "y2": 2017, "p": 2280, "e": 2}, {"c": "CZJN1801", "b": "NISSAN", "m": "SENTRA B-17", "d": "PUERTA DEL DER (COLOR/GRIS)", "y1": 2013, "y2": 2020, "p": 2280, "e": 3}, {"c": "CZJN1803", "b": "NISSAN", "m": "SENTRA B-17", "d": "PUERTA TRASERA DER (COLOR/GRIS)", "y1": 2013, "y2": 2020, "p": 2280, "e": 2}, {"c": "CZJN1804", "b": "NISSAN", "m": "SENTRA B-17", "d": "PUERTA TRASERA IZQ (COLOR/GRIS)", "y1": 2013, "y2": 2020, "p": 2280, "e": 4}, {"c": "CZJV0111", "b": "VOLKSWAGEN", "m": "JETTA A4/CLASICO", "d": "PUERTA DEL DER C/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 1999, "y2": 2015, "p": 2280, "e": 5}, {"c": "CZJV0112", "b": "VOLKSWAGEN", "m": "JETTA A4/CLASICO", "d": "PUERTA DEL IZQ C/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 1999, "y2": 2015, "p": 2280, "e": 6}, {"c": "CZJV0113", "b": "VOLKSWAGEN", "m": "JETTA A4/CLASICO", "d": "PUERTA TRASERA DER C/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 1999, "y2": 2015, "p": 1980, "e": 5}, {"c": "CZJV0114", "b": "VOLKSWAGEN", "m": "JETTA A4/CLASICO", "d": "PUERTA TRASERA IZQ C/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 1999, "y2": 2015, "p": 1980, "e": 5}, {"c": "CZJV0191", "b": "VOLKSWAGEN", "m": "JETTA A6 BICENTENARIO", "d": "PUERTA DEL DER (JETTA A6 GLI 10-18) (COLOR/GRIS)", "y1": 2010, "y2": 2018, "p": 1980, "e": 10}, {"c": "CZJV0192", "b": "VOLKSWAGEN", "m": "JETTA A6 BICENTENARIO", "d": "PUERTA DEL IZQ (JETTA A6 GLI 10-18) (COLOR/GRIS)", "y1": 2010, "y2": 2018, "p": 1980, "e": 2}, {"c": "CZJV0193", "b": "VOLKSWAGEN", "m": "JETTA A6 BICENTENARIO", "d": "PUERTA TRASERA DER (JETTA A6 GLI 10-18) (COLOR/GRIS)", "y1": 2010, "y2": 2018, "p": 1980, "e": 5}, {"c": "CZJV0194", "b": "VOLKSWAGEN", "m": "JETTA A6 BICENTENARIO", "d": "PUERTA TRASERA IZQ (JETTA A6 GLI 10-18) (COLOR/GRIS)", "y1": 2010, "y2": 2018, "p": 1980, "e": 4}, {"c": "CZJV1503", "b": "VOLKSWAGEN", "m": "PASSAT", "d": "PUERTA TRASERA DER S/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 2012, "y2": 2019, "p": 980, "e": 1}, {"c": "CZNC0701", "b": "CHEVROLET", "m": "TRAX", "d": "PUERTA DEL DER (COLOR/NEGRO)", "y1": 2013, "y2": 2020, "p": 2980, "e": 1}, {"c": "CZNC0702", "b": "CHEVROLET", "m": "TRAX", "d": "PUERTA DEL IZQ (COLOR/NEGRO)", "y1": 2013, "y2": 2020, "p": 2980, "e": 1}, {"c": "CZNC0704", "b": "CHEVROLET", "m": "TRAX", "d": "PUERTA TRASERA IZQ (COLOR/NEGRO)", "y1": 2013, "y2": 2020, "p": 2980, "e": 1}, {"c": "CZNC0804", "b": "CHEVROLET", "m": "SPARK CLASSIC", "d": "PUERTA TRASERA IZQ (BEAT 18-21 5PTAS) (COLOR/GRIS)", "y1": 2011, "y2": 2017, "p": 2580, "e": 1}, {"c": "CZNC0814", "b": "CHEVROLET", "m": "SPARK NG", "d": "PUERTA TRASERA IZQ (LINEA NUEVA) (COLOR/GRIS)", "y1": 2016, "y2": 2021, "p": 1980, "e": 2}, {"c": "CZNC0901", "b": "CHEVROLET", "m": "SONIC SEDAN", "d": "PUERTA DEL DER (COLOR/NEGRO) 4PTAS", "y1": 2012, "y2": 2018, "p": 2580, "e": 1}, {"c": "CZNC0902", "b": "CHEVROLET", "m": "SONIC SEDAN", "d": "PUERTA DEL IZQ (COLOR/NEGRO) 4PTAS", "y1": 2012, "y2": 2018, "p": 2580, "e": 2}, {"c": "CZNC0903", "b": "CHEVROLET", "m": "SONIC SEDAN", "d": "PUERTA TRASERA DER (COLOR/NEGRO) 4PTAS", "y1": 2012, "y2": 2018, "p": 2580, "e": 2}, {"c": "CZNC1001", "b": "CHEVROLET", "m": "CRUZE", "d": "PUERTA DEL DER (COLOR/NEGRO)", "y1": 2010, "y2": 2015, "p": 980, "e": 2}, {"c": "CZNC1002", "b": "CHEVROLET", "m": "CRUZE", "d": "PUERTA DEL IZQ (COLOR/NEGRO)", "y1": 2010, "y2": 2015, "p": 980, "e": 4}, {"c": "CZNC1003", "b": "CHEVROLET", "m": "CRUZE", "d": "PUERTA TRASERA DER (COLOR/NEGRO)", "y1": 2010, "y2": 2015, "p": 980, "e": 1}, {"c": "CZNC1103", "b": "CHEVROLET", "m": "BEAT SEDAN", "d": "PUERTA TRASERA DER (COLOR/GRIS) 4PTAS", "y1": 2018, "y2": 2021, "p": 1980, "e": 3}, {"c": "CZNC1104", "b": "CHEVROLET", "m": "BEAT SEDAN", "d": "PUERTA TRASERA IZQ (COLOR/GRIS) 4PTAS", "y1": 2018, "y2": 2021, "p": 1980, "e": 7}, {"c": "CZNC1150", "b": "CHEVROLET", "m": "BEAT SEDAN", "d": "TAPA CAJUELA (COLOR/GRIS) 4PTAS", "y1": 2018, "y2": 2021, "p": 2280, "e": 5}, {"c": "CZNC1160", "b": "CHEVROLET", "m": "BEAT H-BACK", "d": "TAPA CAJUELA (COLOR/GRIS) 5PTAS", "y1": 2018, "y2": 2021, "p": 2280, "e": 2}, {"c": "CZNC1801", "b": "CHEVROLET", "m": "S-10 MAX", "d": "PUERTA DEL DER (DOBLE CABINA) (COLOR/GRIS)", "y1": 2022, "y2": 2026, "p": 3580, "e": 1}, {"c": "CZNC1802", "b": "CHEVROLET", "m": "S-10 MAX", "d": "PUERTA DEL IZQ (DOBLE CABINA) (COLOR/GRIS)", "y1": 2022, "y2": 2026, "p": 3580, "e": 1}, {"c": "CZNC1803", "b": "CHEVROLET", "m": "S-10 MAX", "d": "PUERTA TRASERA DER (DOBLE CABINA) (COLOR/GRIS)", "y1": 2022, "y2": 2026, "p": 3580, "e": 1}, {"c": "CZNC1804", "b": "CHEVROLET", "m": "S-10 MAX", "d": "PUERTA TRASERA IZQ (DOBLE CABINA) (COLOR/GRIS)", "y1": 2022, "y2": 2026, "p": 3580, "e": 2}, {"c": "CZNC1850", "b": "CHEVROLET", "m": "S-10 MAX", "d": "TAPA BATEA (DOBLE CABINA) (COLOR/GRIS)", "y1": 2022, "y2": 2026, "p": 2280, "e": 3}, {"c": "CZNC7201", "b": "CHEVROLET", "m": "CAPTIVA", "d": "PUERTA DEL DER (COLOR/GRIS) (ISAKA)", "y1": 2008, "y2": 2014, "p": 6980, "e": 1}, {"c": "CZNC7202", "b": "CHEVROLET", "m": "CAPTIVA", "d": "PUERTA DEL IZQ (COLOR/GRIS) (ISAKA)", "y1": 2008, "y2": 2014, "p": 6980, "e": 1}, {"c": "CZNC9901", "b": "CHEVROLET", "m": "AVEO", "d": "PUERTA DEL DER (PT G3 06-09) (COLOR/GRIS)", "y1": 2007, "y2": 2017, "p": 2580, "e": 2}, {"c": "CZNC9904", "b": "CHEVROLET", "m": "AVEO", "d": "PUERTA TRASERA IZQ (PT G3 06-09) (COLOR/GRIS)", "y1": 2007, "y2": 2017, "p": 2580, "e": 2}, {"c": "CZND0303", "b": "HYUNDAI", "m": "GRAND I-10 H-BACK", "d": "PUERTA TRASERA DER S/HOYO P/MOLDURA (COLOR/NEGRO) 5PTAS", "y1": 2015, "y2": 2020, "p": 1980, "e": 2}, {"c": "CZNF0750", "b": "FORD", "m": "FIGO SEDAN", "d": "TAPA CAJUELA (COLOR/NEGRO) 4PTAS", "y1": 2016, "y2": 2022, "p": 2580, "e": 10}, {"c": "CZNG0103", "b": "CHEVROLET", "m": "MATIZ G2", "d": "PUERTA TRASERA DER C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2006, "y2": 2015, "p": 980, "e": 1}, {"c": "CZNH0101", "b": "HONDA", "m": "ACCORD SEDAN", "d": "PUERTA DEL DER (COLOR/GRIS) 4PTAS", "y1": 2008, "y2": 2012, "p": 980, "e": 1}, {"c": "CZNH0103", "b": "HONDA", "m": "ACCORD SEDAN", "d": "PUERTA TRASERA DER (COLOR/GRIS) 4PTAS", "y1": 2008, "y2": 2012, "p": 980, "e": 1}, {"c": "CZNH0104", "b": "HONDA", "m": "ACCORD SEDAN", "d": "PUERTA TRASERA IZQ (COLOR/GRIS) 4PTAS", "y1": 2008, "y2": 2012, "p": 980, "e": 1}, {"c": "CZNH0202", "b": "HONDA", "m": "CIVIC SEDAN", "d": "PUERTA DEL IZQ C/HOYO P/MOLDURA (COLOR/GRIS) 4PTAS", "y1": 2006, "y2": 2011, "p": 980, "e": 1}, {"c": "CZNH0203", "b": "HONDA", "m": "CIVIC SEDAN", "d": "PUERTA TRASERA DER C/HOYO P/MOLDURA (COLOR/GRIS) 4PTAS", "y1": 2006, "y2": 2011, "p": 980, "e": 1}, {"c": "CZNH0204", "b": "HONDA", "m": "CIVIC SEDAN", "d": "PUERTA TRASERA IZQ C/HOYO P/MOLDURA (COLOR/GRIS) 4PTAS", "y1": 2006, "y2": 2011, "p": 980, "e": 1}, {"c": "CZNH0304", "b": "HONDA", "m": "CR-V", "d": "PUERTA TRASERA IZQ (COLOR/NEGRO)", "y1": 2007, "y2": 2011, "p": 1980, "e": 2}, {"c": "CZNH0312", "b": "HONDA", "m": "CR-V", "d": "PUERTA DEL IZQ (COLOR/NEGRO)", "y1": 2012, "y2": 2016, "p": 1980, "e": 2}, {"c": "CZNH0314", "b": "HONDA", "m": "CR-V", "d": "PUERTA TRASERA IZQ (COLOR/NEGRO)", "y1": 2012, "y2": 2016, "p": 980, "e": 2}, {"c": "CZNH0350", "b": "HONDA", "m": "CR-V", "d": "TAPA CAJUELA (COLOR/NEGRO)", "y1": 2007, "y2": 2011, "p": 2580, "e": 1}, {"c": "CZNH0360", "b": "HONDA", "m": "CR-V", "d": "TAPA CAJUELA (COLOR/NEGRO)", "y1": 2012, "y2": 2016, "p": 2580, "e": 3}, {"c": "CZNH0402", "b": "HONDA", "m": "FIT", "d": "PUERTA DEL IZQ (COLOR/GRIS)", "y1": 2009, "y2": 2014, "p": 980, "e": 1}, {"c": "CZNH0502", "b": "HONDA", "m": "CITY", "d": "PUERTA DEL IZQ (COLOR/NEGRO)", "y1": 2010, "y2": 2013, "p": 980, "e": 1}, {"c": "CZNH0503", "b": "HONDA", "m": "CITY", "d": "PUERTA TRASERA DER (COLOR/GRIS)", "y1": 2010, "y2": 2013, "p": 980, "e": 1}, {"c": "CZNK0101", "b": "CHRYSLER / DODGE", "m": "ATOS", "d": "PUERTA DEL DER (COLOR/GRIS)", "y1": 2005, "y2": 2012, "p": 580, "e": 2}, {"c": "CZNK0801", "b": "CHRYSLER / DODGE", "m": "I-10", "d": "PUERTA DEL DER C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2011, "y2": 2014, "p": 980, "e": 2}, {"c": "CZNK0803", "b": "CHRYSLER / DODGE", "m": "I-10", "d": "PUERTA TRASERA DER C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2011, "y2": 2014, "p": 980, "e": 2}, {"c": "CZNK0804", "b": "CHRYSLER / DODGE", "m": "I-10", "d": "PUERTA TRASERA IZQ C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2011, "y2": 2014, "p": 980, "e": 2}, {"c": "CZNK0850", "b": "CHRYSLER / DODGE", "m": "I-10", "d": "TAPA CAJUELA C/HOYO P/BRAZO LIMPIADOR Y LUZ STOP (COLOR/NEGRO)", "y1": 2011, "y2": 2014, "p": 980, "e": 2}, {"c": "CZNK1102", "b": "CHRYSLER / DODGE", "m": "ATTITUDE", "d": "PUERTA DEL IZQ C/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 2006, "y2": 2011, "p": 980, "e": 1}, {"c": "CZNK1104", "b": "CHRYSLER / DODGE", "m": "ATTITUDE", "d": "PUERTA TRASERA IZQ C/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 2006, "y2": 2011, "p": 980, "e": 1}, {"c": "CZNK1113", "b": "CHRYSLER / DODGE", "m": "ATTITUDE", "d": "PUERTA TRASERA DER (MT MIRAGE G4 19-24) (COLOR/GRIS)", "y1": 2015, "y2": 2024, "p": 2580, "e": 4}, {"c": "CZNK1114", "b": "CHRYSLER / DODGE", "m": "ATTITUDE", "d": "PUERTA TRASERA IZQ (MT MIRAGE G4 19-24) (COLOR/GRIS)", "y1": 2015, "y2": 2024, "p": 2580, "e": 2}, {"c": "CZNN0350", "b": "NISSAN", "m": "PLATINA", "d": "TAPA CAJUELA (COLOR/NEGRO)", "y1": 2002, "y2": 2010, "p": 580, "e": 1}, {"c": "CZNN0401", "b": "NISSAN", "m": "URVAN", "d": "PUERTA DEL DER (COLOR/NEGRO)", "y1": 2002, "y2": 2012, "p": 980, "e": 1}, {"c": "CZNN0703", "b": "NISSAN", "m": "NP-300 (D-22) 2/4WD", "d": "PUERTA TRASERA DER (DOBLE CABINA) (FRONTIER 2-4WD 11-15) (COLOR/GRIS)", "y1": 2008, "y2": 2015, "p": 980, "e": 2}, {"c": "CZNN0704", "b": "NISSAN", "m": "NP-300 (D-22) 2/4WD", "d": "PUERTA TRASERA IZQ (DOBLE CABINA) (FRONTIER 2-4WD 11-15) (COLOR/GRIS)", "y1": 2008, "y2": 2015, "p": 980, "e": 1}, {"c": "CZNN0713", "b": "NISSAN", "m": "NP-300 FRONTIER (D-23) 2/4WD", "d": "PUERTA TRASERA DER (DOBLE CABINA S-SE/LUJO XE-LE-PLATINUM/PRO-4X) (COLOR/GRIS)", "y1": 2016, "y2": 2025, "p": 2580, "e": 1}, {"c": "CZNN1704", "b": "NISSAN", "m": "KICKS", "d": "PUERTA TRASERA IZQ C/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 2017, "y2": 2024, "p": 1980, "e": 1}, {"c": "CZNN1760", "b": "NISSAN", "m": "KICKS", "d": "TAPA CAJUELA C/HOYO P/CAMARA (COLOR/GRIS)", "y1": 2017, "y2": 2020, "p": 1980, "e": 1}, {"c": "CZNN2201", "b": "NISSAN", "m": "X-TRAIL", "d": "PUERTA DEL DER (COLOR/NEGRO)", "y1": 2015, "y2": 2022, "p": 1980, "e": 1}, {"c": "CZNN2204", "b": "NISSAN", "m": "X-TRAIL", "d": "PUERTA TRASERA IZQ (COLOR/NEGRO)", "y1": 2015, "y2": 2022, "p": 1980, "e": 1}, {"c": "CZNN2702", "b": "NISSAN", "m": "FRONTIER PRO-4X", "d": "PUERTA DEL IZQ 2/4WD (COLOR/GRIS)", "y1": 2005, "y2": 2019, "p": 980, "e": 1}, {"c": "CZNP0201", "b": "PEUGEOT", "m": "PARTNER MAXI/MAXI PACK", "d": "PUERTA DEL DER C/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 2020, "y2": 2024, "p": 1980, "e": 1}, {"c": "CZNP0202", "b": "PEUGEOT", "m": "PARTNER MAXI/MAXI PACK", "d": "PUERTA DEL IZQ C/HOYO P/MOLDURA (COLOR/GRIS)", "y1": 2020, "y2": 2024, "p": 1980, "e": 1}, {"c": "CZNP0211", "b": "PEUGEOT", "m": "PARTNER MAXI/TEPEE", "d": "PUERTA DEL DER C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2013, "y2": 2019, "p": 980, "e": 1}, {"c": "CZNP0212", "b": "PEUGEOT", "m": "PARTNER MAXI/TEPEE", "d": "PUERTA DEL IZQ C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2013, "y2": 2019, "p": 980, "e": 3}, {"c": "CZNP1001", "b": "PEUGEOT", "m": "PG-301", "d": "PUERTA DEL DER (COLOR/GRIS)", "y1": 2013, "y2": 2022, "p": 580, "e": 1}, {"c": "CZNP1002", "b": "PEUGEOT", "m": "PG-301", "d": "PUERTA DEL IZQ (COLOR/GRIS)", "y1": 2013, "y2": 2022, "p": 580, "e": 1}, {"c": "CZNP1003", "b": "PEUGEOT", "m": "PG-301", "d": "PUERTA TRASERA DER (COLOR/GRIS)", "y1": 2013, "y2": 2022, "p": 580, "e": 1}, {"c": "CZNP1004", "b": "PEUGEOT", "m": "PG-301", "d": "PUERTA TRASERA IZQ (COLOR/GRIS)", "y1": 2013, "y2": 2022, "p": 580, "e": 1}, {"c": "CZNR0801", "b": "RENAULT", "m": "LOGAN", "d": "PUERTA DEL DER (SANDERO-STEPWAY 16-20) (COLOR/NEGRO)", "y1": 2015, "y2": 2019, "p": 1980, "e": 1}, {"c": "CZNR0802", "b": "RENAULT", "m": "LOGAN", "d": "PUERTA DEL IZQ (SANDERO-STEPWAY 16-20) (COLOR/NEGRO)", "y1": 2015, "y2": 2019, "p": 1980, "e": 1}, {"c": "CZNR0804", "b": "RENAULT", "m": "LOGAN", "d": "PUERTA TRAS IZQ (COLOR/NEGRO)", "y1": 2015, "y2": 2019, "p": 1980, "e": 1}, {"c": "CZNS1301", "b": "MITSUBISHI", "m": "L200 2/4WD", "d": "PUERTA DEL DER (COLOR/NEGRO)", "y1": 2008, "y2": 2015, "p": 980, "e": 1}, {"c": "CZNS1302", "b": "MITSUBISHI", "m": "L200 2/4WD", "d": "PUERTA DEL IZQ (COLOR/NEGRO)", "y1": 2008, "y2": 2015, "p": 980, "e": 2}, {"c": "CZNS1303", "b": "MITSUBISHI", "m": "L200 2/4WD", "d": "PUERTA TRASERA DER (COLOR/NEGRO)", "y1": 2008, "y2": 2015, "p": 980, "e": 1}, {"c": "CZNS1304", "b": "MITSUBISHI", "m": "L200 2/4WD", "d": "PUERTA TRASERA IZQ (COLOR/NEGRO)", "y1": 2008, "y2": 2015, "p": 980, "e": 1}, {"c": "CZNS1311", "b": "MITSUBISHI", "m": "L200 2/4WD", "d": "PUERTA DEL DER (COLOR/GRIS)", "y1": 2016, "y2": 2024, "p": 2580, "e": 1}, {"c": "CZNS1312", "b": "MITSUBISHI", "m": "L200 2/4WD", "d": "PUERTA DEL IZQ (COLOR/GRIS)", "y1": 2016, "y2": 2024, "p": 2580, "e": 2}, {"c": "CZNS1313", "b": "MITSUBISHI", "m": "L200 2/4WD", "d": "PUERTA TRASERA DER (COLOR/NEGRO)", "y1": 2016, "y2": 2024, "p": 2580, "e": 2}, {"c": "CZNT0201", "b": "TOYOTA", "m": "COROLLA", "d": "PUERTA DEL DER (COLOR/GRIS)", "y1": 2009, "y2": 2013, "p": 980, "e": 1}, {"c": "CZNT0202", "b": "TOYOTA", "m": "COROLLA", "d": "PUERTA DEL IZQ (COLOR/GRIS)", "y1": 2009, "y2": 2013, "p": 980, "e": 1}, {"c": "CZNT0203", "b": "TOYOTA", "m": "COROLLA", "d": "PUERTA TRASERA DER (COLOR/GRIS)", "y1": 2009, "y2": 2013, "p": 980, "e": 2}, {"c": "CZNT0211", "b": "TOYOTA", "m": "COROLLA", "d": "PUERTA DEL DER (COLOR/GRIS)", "y1": 2014, "y2": 2019, "p": 2580, "e": 4}, {"c": "CZNT0212", "b": "TOYOTA", "m": "COROLLA", "d": "PUERTA DEL IZQ (COLOR/GRIS)", "y1": 2014, "y2": 2019, "p": 2580, "e": 1}, {"c": "CZNT0213", "b": "TOYOTA", "m": "COROLLA", "d": "PUERTA TRASERA DER (COLOR/GRIS)", "y1": 2014, "y2": 2019, "p": 2580, "e": 3}, {"c": "CZNT0221", "b": "TOYOTA", "m": "COROLLA CROSS", "d": "PUERTA DEL DER C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2022, "y2": 2026, "p": 2980, "e": 3}, {"c": "CZNT0222", "b": "TOYOTA", "m": "COROLLA CROSS", "d": "PUERTA DEL IZQ C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2022, "y2": 2026, "p": 2980, "e": 3}, {"c": "CZNT0223", "b": "TOYOTA", "m": "COROLLA CROSS", "d": "PUERTA TRASERA DER C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2022, "y2": 2026, "p": 2980, "e": 2}, {"c": "CZNT0224", "b": "TOYOTA", "m": "COROLLA CROSS", "d": "PUERTA TRASERA IZQ C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2022, "y2": 2026, "p": 2980, "e": 2}, {"c": "CZNT0260", "b": "TOYOTA", "m": "COROLLA CROSS", "d": "TAPA CAJUELA ELECTRICA (COLOR/NEGRO)", "y1": 2022, "y2": 2026, "p": 3580, "e": 3}, {"c": "CZNT0301", "b": "TOYOTA", "m": "YARIS SEDAN", "d": "PUERTA DEL DER (COLOR/NEGRO) 4PTAS", "y1": 2006, "y2": 2015, "p": 1280, "e": 2}, {"c": "CZNT0302", "b": "TOYOTA", "m": "YARIS SEDAN", "d": "PUERTA DEL IZQ (COLOR/NEGRO) 4PTAS", "y1": 2006, "y2": 2015, "p": 1280, "e": 1}, {"c": "CZNT0304", "b": "TOYOTA", "m": "YARIS SEDAN", "d": "PUERTA TRASERA IZQ (COLOR/NEGRO) 4PTAS", "y1": 2006, "y2": 2015, "p": 1280, "e": 1}, {"c": "CZNT0311", "b": "TOYOTA", "m": "YARIS SEDAN", "d": "PUERTA DEL DER (COLOR/GRIS) 4PTAS", "y1": 2018, "y2": 2022, "p": 2580, "e": 2}, {"c": "CZNT0314", "b": "TOYOTA", "m": "YARIS SEDAN", "d": "PUERTA TRASERA IZQ (COLOR/GRIS) 4PTAS", "y1": 2018, "y2": 2022, "p": 2580, "e": 1}, {"c": "CZNT0450", "b": "TOYOTA", "m": "HIACE", "d": "TAPA CAJUELA C/HOYO P/CUARTO CHASIS LARGO (TECHO ALTO) (COLOR/NEGRO)", "y1": 2005, "y2": 2019, "p": 7980, "e": 3}, {"c": "CZNT0460", "b": "TOYOTA", "m": "HIACE", "d": "TAPA CAJUELA S/HOYO P/CUARTO CHASIS LARGO (TECHO ALTO) (COLOR/NEGRO)", "y1": 2005, "y2": 2019, "p": 7980, "e": 1}, {"c": "CZNT0604", "b": "TOYOTA", "m": "RAV-4", "d": "PUERTA TRASERA IZQ C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2013, "y2": 2018, "p": 980, "e": 1}, {"c": "CZNT0701", "b": "TOYOTA", "m": "HILUX", "d": "PUERTA DEL DER (DOBLE CABINA) (COLOR/GRIS)", "y1": 2006, "y2": 2015, "p": 980, "e": 1}, {"c": "CZNT0703", "b": "TOYOTA", "m": "HILUX", "d": "PUERTA TRASERA DER (DOBLE CABINA) (COLOR/NEGRO)", "y1": 2006, "y2": 2015, "p": 980, "e": 1}, {"c": "CZNT0711", "b": "TOYOTA", "m": "HILUX 4WD", "d": "PUERTA DEL DER (LUJO) (COLOR/NEGRO)", "y1": 2016, "y2": 2025, "p": 2580, "e": 1}, {"c": "CZNT0770", "b": "TOYOTA", "m": "HILUX", "d": "TAPA BATEA S/HOYO P/CILINDRO (COLOR/GRIS)", "y1": 2006, "y2": 2008, "p": 1280, "e": 2}, {"c": "CZNV0190", "b": "VOLKSWAGEN", "m": "JETTA A6 BICENTENARIO", "d": "TAPA CAJUELA (2.0L/2.5L) (COLOR/GRIS)", "y1": 2010, "y2": 2014, "p": 2280, "e": 8}, {"c": "CZNV0204", "b": "VOLKSWAGEN", "m": "POINTER", "d": "PUERTA TRASERA IZQ C/BISAGRA (COLOR/GRIS) 5PTAS", "y1": 2000, "y2": 2009, "p": 580, "e": 1}, {"c": "CZNV0250", "b": "VOLKSWAGEN", "m": "POINTER 5PTAS", "d": "TAPA CAJUELA (COLOR/NEGRO)", "y1": 2000, "y2": 2005, "p": 980, "e": 2}, {"c": "CZNV0260", "b": "VOLKSWAGEN", "m": "POINTER 5PTAS", "d": "TAPA CAJUELA (COLOR/GRIS)", "y1": 2006, "y2": 2009, "p": 2580, "e": 1}, {"c": "CZNV0270", "b": "VOLKSWAGEN", "m": "POINTER PICK-UP", "d": "TAPA BATEA (COLOR/NEGRO)", "y1": 2006, "y2": 2009, "p": 1680, "e": 5}, {"c": "CZNV0601", "b": "VOLKSWAGEN", "m": "GOL", "d": "PUERTA DEL DER (SEDAN/H-BACK) (COLOR/NEGRO)", "y1": 2008, "y2": 2021, "p": 2580, "e": 2}, {"c": "CZNV0660", "b": "VOLKSWAGEN", "m": "GOL H-BACK", "d": "TAPA CAJUELA (COLOR/GRIS) 5PTAS", "y1": 2019, "y2": 2021, "p": 2580, "e": 3}, {"c": "CZNV0680", "b": "VOLKSWAGEN", "m": "GOL SEDAN", "d": "TAPA CAJUELA (COLOR/GRIS) 4PTAS", "y1": 2013, "y2": 2019, "p": 2980, "e": 2}, {"c": "CZNV0702", "b": "VOLKSWAGEN", "m": "VENTO", "d": "PUERTA DEL IZQ (COLOR/GRIS)", "y1": 2014, "y2": 2022, "p": 2580, "e": 1}, {"c": "CZNV0750", "b": "VOLKSWAGEN", "m": "VENTO", "d": "TAPA CAJUELA C/HOYO P/CILINDRO Y LUCES S/HOYO P/CHAPA (COLOR/GRIS)", "y1": 2014, "y2": 2019, "p": 2280, "e": 6}, {"c": "CZNV0760", "b": "VOLKSWAGEN", "m": "VENTO", "d": "TAPA CAJUELA C/HOYO P/CILINDRO LUCES Y CHAPA (COLOR/GRIS)", "y1": 2014, "y2": 2019, "p": 2280, "e": 10}, {"c": "CZNV0770", "b": "VOLKSWAGEN", "m": "VENTO", "d": "TAPA CAJUELA S/HOYO P/CILINDRO C/HOYO P/LUCES Y CHAPA (COLOR/GRIS)", "y1": 2020, "y2": 2022, "p": 2980, "e": 3}, {"c": "CZNV0950", "b": "VOLKSWAGEN", "m": "VIRTUS", "d": "TAPA CAJUELA (COLOR/GRIS)", "y1": 2020, "y2": 2022, "p": 1580, "e": 5}, {"c": "CZNV1050", "b": "VOLKSWAGEN", "m": "SAVEIRO", "d": "TAPA BATEA (COLOR/NEGRO)", "y1": 2010, "y2": 2013, "p": 1980, "e": 15}, {"c": "CZNV1060", "b": "VOLKSWAGEN", "m": "SAVEIRO", "d": "TAPA BATEA (COLOR/NEGRO)", "y1": 2014, "y2": 2016, "p": 1980, "e": 14}, {"c": "CZNV1070", "b": "VOLKSWAGEN", "m": "SAVEIRO", "d": "TAPA BATEA (COLOR/NEGRO)", "y1": 2017, "y2": 2023, "p": 1980, "e": 7}, {"c": "CZNV1080", "b": "VOLKSWAGEN", "m": "SAVEIRO", "d": "TAPA BATEA (COLOR/NEGRO)", "y1": 2024, "y2": 2026, "p": 1980, "e": 8}, {"c": "CZNV4050", "b": "VOLKSWAGEN", "m": "AMAROK", "d": "TAPA BATEA (COLOR/NEGRO)", "y1": 2010, "y2": 2023, "p": 1980, "e": 3}, {"c": "CZNY0150", "b": "SUZUKI", "m": "VITARA", "d": "TAPA CAJUELA (COLOR/GRIS)", "y1": 2016, "y2": 2022, "p": 2580, "e": 1}, {"c": "CZNY0560", "b": "SUZUKI", "m": "SX-4 SEDAN", "d": "TAPA CAJUELA (COLOR/GRIS) 4PTAS", "y1": 2007, "y2": 2014, "p": 980, "e": 2}, {"c": "CZNZ0101", "b": "MAZDA", "m": "MAZDA 3", "d": "PUERTA DEL DER (SEDAN/H-BACK) (COLOR/NEGRO)", "y1": 2004, "y2": 2009, "p": 980, "e": 1}, {"c": "CZNZ0103", "b": "MAZDA", "m": "MAZDA 3 SEDAN", "d": "PUERTA TRASERA DER (COLOR/NEGRO) 4PTAS", "y1": 2004, "y2": 2009, "p": 980, "e": 1}, {"c": "CZNZ0111", "b": "MAZDA", "m": "MAZDA 3", "d": "PUERTA DEL DER (SEDAN/H-BACK) (COLOR/GRIS)", "y1": 2010, "y2": 2013, "p": 980, "e": 2}, {"c": "CZNZ0114", "b": "MAZDA", "m": "MAZDA 3 SEDAN", "d": "PUERTA TRASERA IZQ (COLOR/GRIS) 4PTAS", "y1": 2010, "y2": 2013, "p": 980, "e": 1}, {"c": "CZNZ0201", "b": "MAZDA", "m": "CX-5", "d": "PUERTA DEL DER C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2013, "y2": 2017, "p": 1980, "e": 1}, {"c": "CZNZ0202", "b": "MAZDA", "m": "CX-5", "d": "PUERTA DEL IZQ C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2013, "y2": 2017, "p": 1980, "e": 1}, {"c": "CZNZ0203", "b": "MAZDA", "m": "CX-5", "d": "PUERTA TRASERA DER C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2013, "y2": 2017, "p": 1980, "e": 1}, {"c": "CZNZ0204", "b": "MAZDA", "m": "CX-5", "d": "PUERTA TRASERA IZQ C/HOYO P/MOLDURA (COLOR/NEGRO)", "y1": 2013, "y2": 2017, "p": 1980, "e": 2}, {"c": "CZNZ0250", "b": "MAZDA", "m": "CX-5", "d": "TAPA CAJUELA (COLOR/GRIS)", "y1": 2013, "y2": 2017, "p": 3580, "e": 1}, {"c": "CZNZ0350", "b": "MAZDA", "m": "MAZDA 6", "d": "TAPA CAJUELA (COLOR/NEGRO)", "y1": 2014, "y2": 2018, "p": 2980, "e": 2}, {"c": "CZNZ0512", "b": "MAZDA", "m": "MAZDA 2", "d": "PUERTA DEL IZQ (TY YARIS R 16-20) (SEDAN/H-BACK) (COLOR/GRIS)", "y1": 2016, "y2": 2025, "p": 1980, "e": 2}, {"c": "CZNZ0514", "b": "MAZDA", "m": "MAZDA 2", "d": "PUERTA TRASERA IZQ (TY YARIS R 16-20) (SEDAN/H-BACK) (COLOR/GRIS)", "y1": 2016, "y2": 2025, "p": 1980, "e": 2}, {"c": "CZNZ0560", "b": "MAZDA", "m": "MAZDA 2 H-BACK", "d": "TAPA CAJUELA (COLOR/GRIS) 5PTAS", "y1": 2016, "y2": 2025, "p": 2580, "e": 1}];
+const STORE_KEY = "pedido_mayoreo_puerta2107";
+const fmt = new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",maximumFractionDigits:0});
+const nf = new Intl.NumberFormat("es-MX");
+
+let qtys = {};
+try{ qtys = JSON.parse(localStorage.getItem(STORE_KEY)||"{}")||{}; }catch(e){ qtys={}; }
+
+const $ = s => document.querySelector(s);
+const rowsEl=$("#rows"), emptyEl=$("#empty");
+const qEl=$("#q"), marcaEl=$("#marca"), onlyEl=$("#only");
+
+// populate marcas
+[...new Set(DATA.map(d=>d.b))].sort().forEach(b=>{
+  const o=document.createElement("option");o.value=b;o.textContent=b;marcaEl.appendChild(o);
+});
+$("#c-total").textContent = DATA.length;
+
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(qtys)); }catch(e){} }
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function highlight(text, term){
+  if(!term) return esc(text);
+  const i = text.toLowerCase().indexOf(term);
+  if(i<0) return esc(text);
+  return esc(text.slice(0,i))+"<mark style='background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:0 1px'>"+esc(text.slice(i,i+term.length))+"</mark>"+esc(text.slice(i+term.length));
+}
+
+function currentFilter(){
+  const term=qEl.value.trim().toLowerCase();
+  const marca=marcaEl.value;
+  const only=onlyEl.checked;
+  return DATA.filter(d=>{
+    if(marca && d.b!==marca) return false;
+    if(only && !(qtys[d.c]>0)) return false;
+    if(term){
+      const hay=(d.c+" "+d.b+" "+d.m+" "+d.d).toLowerCase();
+      if(!hay.includes(term)) return false;
+    }
+    return true;
+  });
+}
+
+function render(){
+  const term=qEl.value.trim().toLowerCase();
+  const list=currentFilter();
+  rowsEl.innerHTML="";
+  const fr=document.createDocumentFragment();
+  list.forEach(d=>{
+    const q=qtys[d.c]||0;
+    const tr=document.createElement("tr");
+    tr.dataset.code=d.c;
+    if(q>0) tr.classList.add("has-qty");
+    const over=q>d.e;
+    tr.innerHTML=
+      '<td class="col-code"><span class="code">'+highlight(d.c,term)+'</span></td>'+
+      '<td><span class="brandtag">'+highlight(d.b,term)+'</span></td>'+
+      '<td><span class="mm">'+highlight(d.m,term)+'</span></td>'+
+      '<td class="desc">'+highlight(d.d,term)+'</td>'+
+      '<td class="yrs">'+d.y1+'–'+d.y2+'</td>'+
+      '<td class="price">'+fmt.format(d.p)+'</td>'+
+      '<td class="exist">'+d.e+'</td>'+
+      '<td class="import">'+(q>0?fmt.format(q*d.p):'—')+'</td>'+
+      '<td class="col-qty ctr">'+
+        '<div class="qty'+(q>0?' on':'')+(over?' over':'')+'">'+
+          '<button class="qbtn" data-act="dec" aria-label="Quitar uno">−</button>'+
+          '<input type="number" inputmode="numeric" min="0" step="1" value="'+(q||'')+'" aria-label="Cantidad '+esc(d.c)+'">'+
+          '<button class="qbtn" data-act="inc" aria-label="Agregar uno">+</button>'+
+        '</div>'+
+        (over?'<span class="overtag">+'+(q-d.e)+' s/ exist.</span>':'')+
+      '</td>';
+    fr.appendChild(tr);
+  });
+  rowsEl.appendChild(fr);
+  emptyEl.hidden = list.length>0;
+  $("#c-shown").textContent = list.length;
+}
+
+function setQty(code, val){
+  val=Math.max(0, Math.floor(val||0));
+  if(val>0) qtys[code]=val; else delete qtys[code];
+  save();
+  updateRow(code);
+  updateSummary();
+}
+
+function updateRow(code){
+  const tr=rowsEl.querySelector('tr[data-code="'+CSS.escape(code)+'"]');
+  const d=DATA.find(x=>x.c===code);
+  const q=qtys[code]||0;
+  if(onlyEl.checked && q===0){ render(); return; }
+  if(!tr) return;
+  tr.classList.toggle("has-qty", q>0);
+  const over=q>d.e;
+  const box=tr.querySelector(".qty");
+  box.classList.toggle("on", q>0);
+  box.classList.toggle("over", over);
+  const inp=tr.querySelector(".qty input");
+  if(document.activeElement!==inp) inp.value = q||"";
+  tr.querySelector(".import").textContent = q>0?fmt.format(q*d.p):"—";
+  const cell=tr.querySelector(".col-qty");
+  let tag=cell.querySelector(".overtag");
+  if(over){ if(!tag){tag=document.createElement("span");tag.className="overtag";cell.appendChild(tag);} tag.textContent="+"+(q-d.e)+" s/ exist."; }
+  else if(tag){ tag.remove(); }
+}
+
+function updateSummary(){
+  let lines=0, pieces=0, total=0;
+  for(const d of DATA){ const q=qtys[d.c]||0; if(q>0){ lines++; pieces+=q; total+=q*d.p; } }
+  $("#s-lines").textContent=nf.format(lines);
+  $("#s-pieces").textContent=nf.format(pieces);
+  $("#s-total").textContent=fmt.format(total);
+  $("#export").disabled = lines===0;
+}
+
+// events (delegated)
+rowsEl.addEventListener("click",e=>{
+  const b=e.target.closest(".qbtn"); if(!b) return;
+  const tr=b.closest("tr"); const code=tr.dataset.code;
+  const cur=qtys[code]||0;
+  setQty(code, b.dataset.act==="inc"?cur+1:cur-1);
+});
+rowsEl.addEventListener("input",e=>{
+  if(e.target.matches('.qty input')){
+    const code=e.target.closest("tr").dataset.code;
+    setQty(code, parseInt(e.target.value,10)||0);
+  }
+});
+qEl.addEventListener("input",render);
+marcaEl.addEventListener("change",render);
+onlyEl.addEventListener("change",render);
+$("#clear").addEventListener("click",()=>{
+  if(Object.keys(qtys).length===0){ toast("No hay cantidades que limpiar"); return; }
+  if(confirm("¿Borrar todas las cantidades capturadas?")){ qtys={}; save(); render(); updateSummary(); toast("Pedido limpiado"); }
+});
+
+let toastT;
+function toast(msg){
+  $("#toast-msg").textContent=msg;
+  const t=$("#toast"); t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+/* ---------- XLSX writer (sin librerías) ---------- */
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+const enc=new TextEncoder();
+function u16(n){return [n&0xFF,(n>>>8)&0xFF];}
+function u32(n){return [n&0xFF,(n>>>8)&0xFF,(n>>>16)&0xFF,(n>>>24)&0xFF];}
+function zip(files){
+  // files: [{name, data(Uint8Array)}]  -> Uint8Array (store, no compression)
+  const locals=[], central=[]; let offset=0;
+  for(const f of files){
+    const nameB=enc.encode(f.name), data=f.data, crc=crc32(data);
+    const lh=[].concat(u32(0x04034b50),u16(20),u16(0),u16(0),u16(0),u16(0),
+      u32(crc),u32(data.length),u32(data.length),u16(nameB.length),u16(0));
+    const local=new Uint8Array(lh.length+nameB.length+data.length);
+    local.set(lh,0); local.set(nameB,lh.length); local.set(data,lh.length+nameB.length);
+    locals.push(local);
+    const ch=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),
+      u32(crc),u32(data.length),u32(data.length),u16(nameB.length),u16(0),u16(0),u16(0),u16(0),
+      u32(0),u32(offset));
+    const cen=new Uint8Array(ch.length+nameB.length);
+    cen.set(ch,0); cen.set(nameB,ch.length);
+    central.push(cen);
+    offset+=local.length;
+  }
+  const cdSize=central.reduce((a,b)=>a+b.length,0);
+  const cdOff=offset;
+  const eocd=new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),
+    u16(files.length),u16(files.length),u32(cdSize),u32(cdOff),u16(0)));
+  const total=locals.reduce((a,b)=>a+b.length,0)+cdSize+eocd.length;
+  const out=new Uint8Array(total); let p=0;
+  for(const l of locals){out.set(l,p);p+=l.length;}
+  for(const c of central){out.set(c,p);p+=c.length;}
+  out.set(eocd,p);
+  return out;
+}
+function xesc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function col(n){let s="";n++;while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26;}return s;}
+
+function buildSheet(order, totals){
+  const headers=["Código","Marca","Modelo","Descripción","Años","Precio unit.","Cantidad","Importe"];
+  let rows="";
+  // header row (style 1)
+  let r=1; let cells="";
+  headers.forEach((h,i)=>{cells+='<c r="'+col(i)+r+'" t="inlineStr" s="1"><is><t xml:space="preserve">'+xesc(h)+'</t></is></c>';});
+  rows+='<row r="'+r+'">'+cells+'</row>';
+  order.forEach(o=>{
+    r++;
+    const vals=[
+      {t:"s",v:o.c},{t:"s",v:o.b},{t:"s",v:o.m},{t:"s",v:o.d},{t:"s",v:o.y1+"–"+o.y2},
+      {t:"n",v:o.p,s:2},{t:"n",v:o.q,s:3},{t:"n",v:o.p*o.q,s:2}
+    ];
+    let cc="";
+    vals.forEach((val,i)=>{
+      const ref=col(i)+r;
+      if(val.t==="s") cc+='<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+xesc(val.v)+'</t></is></c>';
+      else cc+='<c r="'+ref+'"'+(val.s?' s="'+val.s+'"':'')+'><v>'+val.v+'</v></c>';
+    });
+    rows+='<row r="'+r+'">'+cc+'</row>';
+  });
+  // total row
+  r++;
+  let tc='<c r="A'+r+'" t="inlineStr" s="4"><is><t>TOTAL</t></is></c>';
+  for(let i=1;i<6;i++) tc+='<c r="'+col(i)+r+'" s="4"/>';
+  tc+='<c r="G'+r+'" s="5"><v>'+totals.pieces+'</v></c>';
+  tc+='<c r="H'+r+'" s="6"><v>'+totals.total+'</v></c>';
+  rows+='<row r="'+r+'">'+tc+'</row>';
+
+  const cols='<cols>'+
+    '<col min="1" max="1" width="12" customWidth="1"/>'+
+    '<col min="2" max="2" width="16" customWidth="1"/>'+
+    '<col min="3" max="3" width="20" customWidth="1"/>'+
+    '<col min="4" max="4" width="46" customWidth="1"/>'+
+    '<col min="5" max="5" width="11" customWidth="1"/>'+
+    '<col min="6" max="8" width="13" customWidth="1"/></cols>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    cols+'<sheetData>'+rows+'</sheetData></worksheet>';
+}
+
+const STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+'<numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0"/></numFmts>'+
+'<fonts count="3">'+
+'<font><sz val="11"/><name val="Calibri"/></font>'+
+'<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'+
+'<font><b/><sz val="11"/><name val="Calibri"/></font>'+
+'</fonts>'+
+'<fills count="3">'+
+'<fill><patternFill patternType="none"/></fill>'+
+'<fill><patternFill patternType="gray125"/></fill>'+
+'<fill><patternFill patternType="solid"><fgColor rgb="FF1C2230"/><bgColor indexed="64"/></patternFill></fill>'+
+'</fills>'+
+'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'+
+'<border><left/><right/><top style="thin"><color rgb="FF808080"/></top><bottom/><diagonal/></border></borders>'+
+'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+'<cellXfs count="7">'+
+'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+                                  /*0 def*/
+'<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'+       /*1 header*/
+'<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+           /*2 money*/
+'<xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'+             /*3 int*/
+'<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>'+     /*4 total label*/
+'<xf numFmtId="1" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyNumberFormat="1" applyBorder="1"/>'+ /*5 total int*/
+'<xf numFmtId="164" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyNumberFormat="1" applyBorder="1"/>'+ /*6 total money*/
+'</cellXfs>'+
+'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'+
+'</styleSheet>';
+
+function exportXlsx(){
+  const order=DATA.filter(d=>qtys[d.c]>0).map(d=>({...d,q:qtys[d.c]}));
+  if(order.length===0) return;
+  order.sort((a,b)=> a.b.localeCompare(b.b)||a.m.localeCompare(b.m)||a.c.localeCompare(b.c));
+  const totals={pieces:order.reduce((s,o)=>s+o.q,0), total:order.reduce((s,o)=>s+o.q*o.p,0)};
+
+  const parts=[
+    {name:"[Content_Types].xml", data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+      '<Default Extension="xml" ContentType="application/xml"/>'+
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+      '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+      '</Types>')},
+    {name:"_rels/.rels", data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+      '</Relationships>')},
+    {name:"xl/workbook.xml", data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '+
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+      '<sheets><sheet name="Pedido" sheetId="1" r:id="rId1"/></sheets></workbook>')},
+    {name:"xl/_rels/workbook.xml.rels", data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'+
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
+      '</Relationships>')},
+    {name:"xl/styles.xml", data:enc.encode(STYLES)},
+    {name:"xl/worksheets/sheet1.xml", data:enc.encode(buildSheet(order,totals))}
+  ];
+  const blob=new Blob([zip(parts)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  const d=new Date();
+  const pad=n=>String(n).padStart(2,"0");
+  const fname="pedido-mayoreo-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+".xlsx";
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=fname; document.body.appendChild(a);
+  a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast(order.length+" refacciones exportadas");
+}
+$("#export").addEventListener("click",exportXlsx);
+
+render();
+updateSummary();
+</script>
